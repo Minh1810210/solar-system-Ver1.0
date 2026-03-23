@@ -1,0 +1,1622 @@
+<!-- version 1 -->
+
+
+<!-- <!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Mặt Trời 3D V13 - Tuyệt Đối Hoàn Hảo</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #020304; overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff; user-select: none;
+        }
+        canvas { display: block; }
+        
+        /* --- NÚT BẬT/TẮT MENU --- */
+        #toggle-menu-btn {
+            position: absolute; top: 20px; left: 20px; z-index: 20;
+            background: rgba(10, 15, 25, 0.85); color: #00ffc8;
+            border: 1px solid rgba(255,255,255,0.1); padding: 10px 15px;
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+            backdrop-filter: blur(10px); transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            display: flex; align-items: center; gap: 8px;
+        }
+        #toggle-menu-btn:hover { background: rgba(20, 30, 45, 0.9); transform: scale(1.05); }
+
+        /* --- BẢNG ĐIỀU KHIỂN --- */
+        #control-panel {
+            position: absolute; top: 70px; left: 20px; /* Dịch xuống nhường chỗ cho nút toggle */
+            background: rgba(10, 15, 25, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 20px; border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            width: 280px; z-index: 10;
+            max-height: 80vh; overflow-y: auto; 
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+        }
+        /* Class để ẩn Menu */
+        #control-panel.hidden {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #control-panel::-webkit-scrollbar { width: 6px; }
+        #control-panel::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+        #control-panel::-webkit-scrollbar-thumb { background: rgba(0, 255, 200, 0.5); border-radius: 10px; }
+        #control-panel::-webkit-scrollbar-thumb:hover { background: rgba(0, 255, 200, 0.9); }
+
+        h2 { margin: 0 0 15px 0; color: #00ffc8; font-size: 20px; text-transform: uppercase; letter-spacing: 1px;}
+        .info { font-size: 13px; color: #aaa; margin-bottom: 15px; line-height: 1.5; }
+        
+        .btn {
+            background: #1a73e8; color: white; border: none;
+            padding: 10px 15px; width: 100%; border-radius: 8px;
+            font-weight: bold; cursor: pointer; margin-bottom: 10px;
+            transition: 0.2s;
+        }
+        .btn:hover { background: #1557b0; }
+        .btn.active { background: #00ffc8; color: #000; }
+
+        .slider-container { margin-top: 15px; }
+        .slider-container label { font-size: 13px; font-weight: bold; display: block; margin-bottom: 5px; }
+        input[type=range], select { 
+            width: 100%; cursor: pointer; 
+            padding: 8px; border-radius: 5px; box-sizing: border-box;
+            background: rgba(255,255,255,0.1); color: #fff; border: 1px solid #555;
+            margin-bottom: 15px; font-weight: bold; outline: none;
+        }
+        select option { background: #111; }
+
+        /* --- BẢNG THÔNG TIN BÁCH KHOA TOÀN THƯ --- */
+        #planet-info {
+            position: absolute; bottom: 20px; right: 20px;
+            background: rgba(10, 15, 25, 0.9); padding: 20px;
+            border-radius: 12px; border-left: 4px solid #00ffc8;
+            display: none; pointer-events: none; z-index: 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            width: 320px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        #planet-name { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0,255,200,0.3);}
+        
+        .param-row {
+            display: flex; justify-content: space-between;
+            margin-bottom: 8px; padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(255,255,255,0.15);
+            font-size: 14px;
+        }
+        .param-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .param-label { color: #8892b0; font-weight: bold; }
+        .param-value { color: #e6f1ff; text-align: right; max-width: 65%; }
+        .parent-alert { color: #ffcc00; font-style: italic; font-size: 13px; margin-top: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <button id="toggle-menu-btn" onclick="toggleMenu()">
+        <span style="font-size: 16px;">☰</span> Cài đặt & Góc nhìn
+    </button>
+
+    <div id="control-panel">
+        <h2>Hệ Mặt Trời 3D</h2>
+        <div class="info">
+            • <b>Chuột trái:</b> Kéo để xoay vũ trụ<br>
+            • <b>Cuộn chuột:</b> Phóng to / Thu nhỏ<br>
+        </div>
+        
+        <label style="font-size: 13px; font-weight: bold; color: #00ffc8;">🔭 Tự động bám mục tiêu:</label>
+        <select id="focus-select" onchange="focusPlanet(this.value)">
+            <option value="sun">Mặt Trời (Trung tâm)</option>
+            <option value="mercury">Sao Thủy</option>
+            <option value="venus">Sao Kim</option>
+            <option value="earth">Trái Đất</option>
+            <option value="moon">Mặt Trăng (Vệ tinh)</option>
+            <option value="mars">Sao Hỏa</option>
+            <option value="jupiter">Sao Mộc</option>
+            <option value="saturn">Sao Thổ</option>
+            <option value="uranus">Sao Thiên Vương</option>
+            <option value="neptune">Sao Hải Vương</option>
+        </select>
+
+        <button id="btn-visual" class="btn active" onclick="setScaleMode('visual')">👁️ Tỉ lệ Trực quan</button>
+        <button id="btn-real" class="btn" onclick="setScaleMode('real')">📏 Tỉ lệ Thực 100%</button>
+        
+        <div class="slider-container">
+            <label>Tốc độ thời gian: <span id="speed-val">1x</span></label>
+            <input type="range" id="time-speed" min="0" max="100" value="10">
+        </div>
+        
+        <div style="margin-top: 20px; font-size: 12px; color: #666; text-align: center;">
+            <i>Phiên bản Khoa học & Vật lý<br>Đã sửa triệt để lỗi cắt không gian</i>
+        </div>
+    </div>
+
+    <div id="planet-info">
+        <div id="planet-name">Trái Đất</div>
+        <div id="planet-details"></div>
+    </div>
+
+    <canvas id="solarCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('solarCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Hàm bật/tắt menu
+        function toggleMenu() {
+            document.getElementById('control-panel').classList.toggle('hidden');
+        }
+
+        // --- DỮ LIỆU BÁCH KHOA TOÀN THƯ ---
+        const DATA = [
+            { id: "sun", name: "Mặt Trời", color: "#ffcc00", radius: 109, distance: 0, speed: 0, type: "star", defaultZoom: 120,
+              mass: "333,000 M<sub>&oplus;</sub>", comp: "Plasma (Hydro, Heli)", temp: "5,500°C (Bề mặt)", moons: 0 },
+            
+            { id: "mercury", name: "Sao Thủy", color: "#a8a8a8", radius: 0.38, distance: 0.39, speed: 4.15, type: "planet", defaultZoom: 500,
+              mass: "0.055 M<sub>&oplus;</sub>", comp: "Đá, Lõi sắt lớn", temp: "-173°C đến 427°C", moons: 0 },
+            
+            { id: "venus", name: "Sao Kim", color: "#e5c593", radius: 0.95, distance: 0.72, speed: 1.62, type: "planet", defaultZoom: 400,
+              mass: "0.815 M<sub>&oplus;</sub>", comp: "Đá, Khí quyển CO<sub>2</sub> đặc", temp: "462°C", moons: 0 },
+            
+            { id: "earth", name: "Trái Đất", color: "#2b82c9", radius: 1.00, distance: 1.00, speed: 1.00, type: "planet", defaultZoom: 350,
+              mass: "1 M<sub>&oplus;</sub> (5.97 &times; 10<sup>24</sup> kg)", comp: "Đá, Nước, Khí quyển N<sub>2</sub>/O<sub>2</sub>", temp: "15°C (Trung bình)", moons: 1 },
+            
+            { id: "moon", name: "Mặt Trăng", color: "#d1d1d1", radius: 0.27, distance: 0.0025, speed: 13.3, type: "moon", parent: "earth", defaultZoom: 1800,
+              mass: "0.012 M<sub>&oplus;</sub>", comp: "Đá Silicat", temp: "-233°C đến 123°C", moons: 0 },
+            
+            { id: "mars", name: "Sao Hỏa", color: "#f05f32", radius: 0.53, distance: 1.52, speed: 0.53, type: "planet", defaultZoom: 350,
+              mass: "0.107 M<sub>&oplus;</sub>", comp: "Đá, Bụi oxit sắt", temp: "-60°C", moons: 2 },
+            
+            { id: "jupiter", name: "Sao Mộc", color: "#c88b3a", radius: 11.20, distance: 5.20, speed: 0.084, type: "planet", defaultZoom: 200,
+              mass: "317.8 M<sub>&oplus;</sub>", comp: "Khí (Hydro, Heli)", temp: "-145°C", moons: 95 },
+            
+            { id: "saturn", name: "Sao Thổ", color: "#e3d19f", radius: 9.45, distance: 9.54, speed: 0.034, type: "planet", hasRing: true, defaultZoom: 250,
+              mass: "95.1 M<sub>&oplus;</sub>", comp: "Khí (Hydro, Heli)", temp: "-178°C", moons: 146 },
+            
+            { id: "uranus", name: "Sao Thiên Vương", color: "#66b1d1", radius: 4.00, distance: 19.20, speed: 0.011, type: "planet", defaultZoom: 180,
+              mass: "14.5 M<sub>&oplus;</sub>", comp: "Băng, Khí, Đá", temp: "-224°C", moons: 28 },
+            
+            { id: "neptune", name: "Sao Hải Vương", color: "#19328a", radius: 3.88, distance: 30.06, speed: 0.006, type: "planet", defaultZoom: 180,
+              mass: "17.1 M<sub>&oplus;</sub>", comp: "Băng, Khí, Đá", temp: "-214°C", moons: 16 }
+        ];
+
+        const ASTEROIDS = [];
+        for(let i=0; i<600; i++) {
+            let dist = 2.2 + Math.random() * 1.4; 
+            ASTEROIDS.push({
+                distance: dist, radius: Math.random() * 0.3 + 0.1, type: 'asteroid',
+                angle: Math.random() * Math.PI * 2, speed: 1.5 / Math.sqrt(dist),
+                tilt: (Math.random() - 0.5) * 0.15,
+                color: `rgba(180, 180, 180, ${Math.random() * 0.5 + 0.3})`
+            });
+        }
+
+        const SATURN_RINGS = [];
+        for(let i=0; i<2500; i++) {
+            let t = Math.random();
+            let rFactor = 1.3 + t * 1.2; 
+            let angle = Math.random() * Math.PI * 2;
+            let c = t < 0.2 ? "rgba(200, 180, 130, 0.8)" : 
+                   (t < 0.5 ? "rgba(180, 160, 100, 0.6)" : 
+                   (t < 0.8 ? "rgba(220, 200, 150, 0.4)" : "rgba(150, 140, 120, 0.3)"));
+            SATURN_RINGS.push({ rFactor: rFactor, angle: angle, color: c });
+        }
+
+        let scaleMode = 'visual'; 
+        let time = 0, timeSpeed = 1.0;
+        let hoveredItem = null, mouseX = 0, mouseY = 0;
+        let focusedId = "sun";
+        
+        let cam = {
+            yaw: 0.2, pitch: 0.5, zoom: 120,
+            targetX: 0, targetY: 0, targetZ: 0,
+            dragging: false, lastX: 0, lastY: 0
+        };
+
+        canvas.addEventListener('mousedown', e => { if(e.button===0) { cam.dragging = true; cam.lastX = e.clientX; cam.lastY = e.clientY; }});
+        window.addEventListener('mouseup', e => { if(e.button===0) cam.dragging = false; });
+        canvas.addEventListener('mousemove', e => {
+            if (cam.dragging) {
+                cam.yaw += (e.clientX - cam.lastX) * 0.005;
+                cam.pitch += (e.clientY - cam.lastY) * 0.005;
+                cam.pitch = Math.max(-Math.PI/2 + 0.1, Math.min(Math.PI/2 - 0.1, cam.pitch));
+                cam.lastX = e.clientX; cam.lastY = e.clientY;
+            }
+            mouseX = e.clientX; mouseY = e.clientY;
+        });
+        canvas.addEventListener('wheel', e => {
+            if (e.deltaY < 0) cam.zoom = Math.min(cam.zoom * 1.1, 8000);
+            else cam.zoom = Math.max(cam.zoom * 0.9, 2);
+        });
+
+        document.getElementById('time-speed').addEventListener('input', e => {
+            timeSpeed = (e.target.value / 10) ** 2;
+            document.getElementById('speed-val').innerText = timeSpeed.toFixed(1) + "x";
+        });
+
+        window.setScaleMode = function(mode) {
+            scaleMode = mode;
+            document.getElementById('btn-visual').className = mode === 'visual' ? 'btn active' : 'btn';
+            document.getElementById('btn-real').className = mode === 'real' ? 'btn active' : 'btn';
+            focusPlanet(focusedId); 
+        }
+
+        window.focusPlanet = function(id) {
+            focusedId = id;
+            document.getElementById('focus-select').value = id;
+            let target = DATA.find(p => p.id === id);
+            if(target) cam.zoom = scaleMode === 'visual' ? target.defaultZoom : 20; 
+        }
+
+        function rotate3D(x, y, z) {
+            let cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+            let cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+            let rx = x * cy + z * sy;
+            let ry = x * (sp * sy) + y * cp - z * (sp * cy);
+            let rz = -x * (cp * sy) + y * sp + z * (cp * cy);
+            return { x: rx, y: ry, z: rz };
+        }
+
+        function project2D(worldX, worldY, worldZ) {
+            let tx = worldX - cam.targetX;
+            let ty = worldY - cam.targetY;
+            let tz = worldZ - cam.targetZ;
+            let rot = rotate3D(tx, ty, tz);
+            return {
+                x2d: rot.x * cam.zoom + width / 2,
+                y2d: -rot.y * cam.zoom + height / 2, 
+                zDepth: rot.z 
+            };
+        }
+
+        function getDrawParams(item) {
+            let drawDist, drawRadius;
+            if (scaleMode === 'visual') {
+                if (item.type === 'star') {
+                    drawDist = 0; drawRadius = 0.18; 
+                } else if (item.type === 'moon') {
+                    drawDist = 0.15; 
+                    drawRadius = 0.015;
+                } else if (item.type === 'asteroid') {
+                    drawDist = 2 + Math.log(item.distance + 1) * 3.5;
+                    drawRadius = item.radius * 0.01; 
+                } else { 
+                    drawDist = 2 + Math.log(item.distance + 1) * 3.5;
+                    drawRadius = (0.2 + Math.log(item.radius + 1) * 0.4) * 0.1;
+                }
+            } else { 
+                drawDist = item.distance * 10; 
+                drawRadius = item.radius * 0.001; 
+                if(item.type === 'star') drawRadius = 109 * 0.001; 
+            }
+            return { dist: drawDist, rad: drawRadius };
+        }
+
+        // ĐÃ SỬA: Vẽ vòng Elip kín bưng, KHÔNG CÓ BẤT KỲ LỆNH CẮT (Z-CLIPPING) NÀO NỮA
+        function drawOrbit(parentX, parentY, parentZ, distance) {
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            let points = 200; 
+            for (let i = 0; i <= points; i++) {
+                let angle = (i / points) * Math.PI * 2;
+                let x = parentX + distance * Math.cos(angle);
+                let z = parentZ + distance * Math.sin(angle);
+                let p = project2D(x, parentY, z);
+                
+                // Nối MỌI ĐIỂM, mặc kệ nó nằm ở độ sâu nào
+                if (i === 0) ctx.moveTo(p.x2d, p.y2d);
+                else ctx.lineTo(p.x2d, p.y2d);
+            }
+            ctx.stroke();
+        }
+
+        function draw() {
+            ctx.fillStyle = '#020304';
+            ctx.fillRect(0, 0, width, height);
+
+            time += 0.01 * timeSpeed;
+            let renderQueue = [];
+            hoveredItem = null;
+            let positions = {};
+
+            DATA.forEach(p => {
+                let params = getDrawParams(p);
+                if (!p.parent) {
+                    let angle = time * p.speed;
+                    p.x3d = params.dist * Math.cos(angle);
+                    p.y3d = 0;
+                    p.z3d = params.dist * Math.sin(angle);
+                } else {
+                    let parent = positions[p.parent];
+                    let angle = time * p.speed;
+                    p.x3d = parent.x3d + params.dist * Math.cos(angle);
+                    p.y3d = parent.y3d;
+                    p.z3d = parent.z3d + params.dist * Math.sin(angle);
+                }
+                positions[p.id] = p;
+            });
+
+            let targetData = positions[focusedId];
+            if (targetData) {
+                cam.targetX += (targetData.x3d - cam.targetX) * 0.1;
+                cam.targetY += (targetData.y3d - cam.targetY) * 0.1;
+                cam.targetZ += (targetData.z3d - cam.targetZ) * 0.1;
+            }
+
+            DATA.forEach(p => {
+                let params = getDrawParams(p);
+                
+                if (p.distance > 0) {
+                    if (!p.parent) drawOrbit(0, 0, 0, params.dist);
+                    else drawOrbit(positions[p.parent].x3d, positions[p.parent].y3d, positions[p.parent].z3d, params.dist);
+                }
+
+                let proj = project2D(p.x3d, p.y3d, p.z3d);
+                let screenRadius = Math.max(params.rad * cam.zoom, 1.5); 
+
+                // ĐÃ SỬA: Nạp MỌI HÀNH TINH vào mảng vẽ
+                renderQueue.push({
+                    type: p.type, data: p,
+                    x2d: proj.x2d, y2d: proj.y2d, zDepth: proj.zDepth,
+                    drawRadius: screenRadius, color: p.color,
+                    hasRing: p.hasRing, x3d: p.x3d, y3d: p.y3d, z3d: p.z3d
+                });
+
+                if (p.hasRing) {
+                    let base3DRadius = screenRadius / cam.zoom; 
+                    SATURN_RINGS.forEach(particle => {
+                        let baseR = base3DRadius * particle.rFactor;
+                        let lx = Math.cos(particle.angle) * baseR;
+                        let lz = Math.sin(particle.angle) * baseR;
+                        let ly = 0;
+                        let tilt = 25 * Math.PI / 180;
+                        let ty = ly * Math.cos(tilt) - lz * Math.sin(tilt);
+                        let tz = ly * Math.sin(tilt) + lz * Math.cos(tilt);
+
+                        let partProj = project2D(p.x3d + lx, p.y3d + ty, p.z3d + tz);
+                        let pSize = (scaleMode === 'visual' ? 0.015 : 0.002) * cam.zoom;
+                        
+                        // ĐÃ SỬA: Nạp MỌI HẠT ĐÁ vào mảng vẽ
+                        renderQueue.push({
+                            type: 'ring_particle', x2d: partProj.x2d, y2d: partProj.y2d, zDepth: partProj.zDepth,
+                            drawRadius: Math.max(pSize, 0.5),
+                            color: particle.color
+                        });
+                    });
+                }
+            });
+
+            ASTEROIDS.forEach(ast => {
+                let params = getDrawParams(ast);
+                let angle = ast.angle + time * ast.speed;
+                let x = params.dist * Math.cos(angle);
+                let z = params.dist * Math.sin(angle);
+                let y = params.dist * Math.sin(angle) * ast.tilt;
+
+                let p = project2D(x, y, z);
+                // ĐÃ SỬA: Nạp MỌI TIỂU HÀNH TINH vào mảng vẽ
+                renderQueue.push({
+                    type: 'asteroid', x2d: p.x2d, y2d: p.y2d, zDepth: p.zDepth,
+                    drawRadius: Math.max(params.rad * cam.zoom, 0.5),
+                    color: ast.color
+                });
+            });
+
+            // Thuật toán cốt lõi: Z-Sorting. Vẽ từ xa tới gần.
+            renderQueue.sort((a, b) => a.zDepth - b.zDepth);
+
+            document.getElementById('planet-info').style.display = 'none';
+            for(let i = renderQueue.length - 1; i >= 0; i--) {
+                let item = renderQueue[i];
+                if(item.type === 'planet' || item.type === 'star' || item.type === 'moon') {
+                    let hitRadius = Math.max(item.drawRadius, 15); 
+                    if(Math.hypot(mouseX - item.x2d, mouseY - item.y2d) <= hitRadius) {
+                        hoveredItem = item;
+                        
+                        document.getElementById('planet-info').style.display = 'block';
+                        document.getElementById('planet-name').innerText = item.data.name;
+                        document.getElementById('planet-name').style.color = item.data.color;
+                        
+                        let parentText = item.data.parent ? `<div class="parent-alert">Đang bay quanh: ${DATA.find(x=>x.id===item.data.parent).name}</div>` : '';
+                        let distanceText = item.data.distance === 0 ? "Trung tâm Hệ" : `${item.data.distance} AU`;
+                        let moonsText = item.data.moons !== undefined ? `<div class="param-row"><span class="param-label">Số vệ tinh:</span> <span class="param-value">${item.data.moons}</span></div>` : '';
+
+                        document.getElementById('planet-details').innerHTML = `
+                            <div class="param-row"><span class="param-label">Khoảng cách:</span> <span class="param-value">${distanceText}</span></div>
+                            <div class="param-row"><span class="param-label">Bán kính:</span> <span class="param-value">${item.data.radius} R<sub>&oplus;</sub></span></div>
+                            <div class="param-row"><span class="param-label">Khối lượng:</span> <span class="param-value">${item.data.mass}</span></div>
+                            <div class="param-row"><span class="param-label">Nhiệt độ:</span> <span class="param-value">${item.data.temp}</span></div>
+                            <div class="param-row"><span class="param-label">Cấu tạo:</span> <span class="param-value">${item.data.comp}</span></div>
+                            ${moonsText}
+                            ${parentText}
+                        `;
+                        break;
+                    }
+                }
+            }
+
+            renderQueue.forEach(item => {
+                if(item.type === 'asteroid' || item.type === 'ring_particle') {
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.fill();
+                    return;
+                }
+
+                let grad = ctx.createRadialGradient(
+                    item.x2d - item.drawRadius*0.3, item.y2d - item.drawRadius*0.3, item.drawRadius*0.1,
+                    item.x2d, item.y2d, item.drawRadius
+                );
+                grad.addColorStop(0, lightenColor(item.color, 40));
+                grad.addColorStop(0.7, item.color);
+                grad.addColorStop(1, darkenColor(item.color, 50));
+
+                ctx.beginPath();
+                ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2);
+                ctx.fillStyle = (item.type === 'star') ? item.color : grad;
+                
+                if(item.type === 'star') {
+                    ctx.shadowBlur = 50 * (cam.zoom/120);
+                    ctx.shadowColor = item.color;
+                }
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                if(hoveredItem === item) {
+                    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+                }
+
+                if (hoveredItem === item || focusedId === item.data?.id) {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+                    let textW = ctx.measureText(item.data.name).width + 20;
+                    ctx.fillRect(item.x2d + item.drawRadius + 10, item.y2d - 15, textW, 30);
+                    ctx.fillStyle = (focusedId === item.data.id) ? "#ffcc00" : "#00ffc8";
+                    ctx.font = "bold 14px Arial";
+                    ctx.fillText(item.data.name, item.x2d + item.drawRadius + 20, item.y2d + 5);
+                }
+            });
+
+            requestAnimationFrame(draw);
+        }
+
+        function lightenColor(c, p) {
+            let n = parseInt(c.replace("#",""),16), a = Math.round(2.55 * p), R = (n >> 16) + a, G = (n >> 8 & 0x00FF) + a, B = (n & 0x0000FF) + a;
+            return "#" + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 + (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255)).toString(16).slice(1);
+        }
+        function darkenColor(c, p) {
+            let n = parseInt(c.replace("#",""),16), a = Math.round(2.55 * p), R = (n >> 16) - a, G = (n >> 8 & 0x00FF) - a, B = (n & 0x0000FF) - a;
+            return "#" + (0x1000000 + (R>0?R:0)*0x10000 + (G>0?G:0)*0x100 + (B>0?B:0)).toString(16).slice(1);
+        }
+
+        draw();
+    </script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+<!-- version 2 -->
+<!-- <!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Mặt Trời 3D V16 - Quỹ Đạo Hoàn Hảo</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #010203; overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff; user-select: none;
+        }
+        canvas { display: block; }
+        
+        #toggle-menu-btn {
+            position: absolute; top: 20px; left: 20px; z-index: 20;
+            background: rgba(10, 15, 25, 0.85); color: #00ffc8;
+            border: 1px solid rgba(255,255,255,0.1); padding: 10px 15px;
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+            backdrop-filter: blur(10px); transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            display: flex; align-items: center; gap: 8px;
+        }
+        #toggle-menu-btn:hover { background: rgba(20, 30, 45, 0.9); transform: scale(1.05); }
+
+        #control-panel {
+            position: absolute; top: 70px; left: 20px; 
+            background: rgba(10, 15, 25, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 20px; border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            width: 280px; z-index: 10;
+            max-height: 80vh; overflow-y: auto; 
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+        }
+        #control-panel.hidden { transform: translateX(-120%); opacity: 0; pointer-events: none; }
+
+        #control-panel::-webkit-scrollbar { width: 6px; }
+        #control-panel::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+        #control-panel::-webkit-scrollbar-thumb { background: rgba(0, 255, 200, 0.5); border-radius: 10px; }
+
+        h2 { margin: 0 0 15px 0; color: #00ffc8; font-size: 20px; text-transform: uppercase; letter-spacing: 1px;}
+        .info { font-size: 13px; color: #aaa; margin-bottom: 15px; line-height: 1.5; }
+        
+        .btn {
+            background: #1a73e8; color: white; border: none;
+            padding: 10px 15px; width: 100%; border-radius: 8px;
+            font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: 0.2s;
+        }
+        .btn:hover { background: #1557b0; }
+        .btn.active { background: #00ffc8; color: #000; }
+
+        .slider-container { margin-top: 15px; }
+        .slider-container label { font-size: 13px; font-weight: bold; display: block; margin-bottom: 5px; }
+        input[type=range], select { 
+            width: 100%; cursor: pointer; padding: 8px; border-radius: 5px; box-sizing: border-box;
+            background: rgba(255,255,255,0.1); color: #fff; border: 1px solid #555;
+            margin-bottom: 15px; font-weight: bold; outline: none;
+        }
+        select option { background: #111; }
+
+        #planet-info {
+            position: absolute; bottom: 20px; right: 20px;
+            background: rgba(10, 15, 25, 0.9); padding: 20px;
+            border-radius: 12px; border-left: 4px solid #00ffc8;
+            display: none; pointer-events: none; z-index: 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            width: 320px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        #planet-name { font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 10px rgba(0,255,200,0.3);}
+        
+        .param-row {
+            display: flex; justify-content: space-between;
+            margin-bottom: 8px; padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(255,255,255,0.15); font-size: 14px;
+        }
+        .param-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .param-label { color: #8892b0; font-weight: bold; }
+        .param-value { color: #e6f1ff; text-align: right; max-width: 65%; }
+        .parent-alert { color: #ffcc00; font-style: italic; font-size: 13px; margin-top: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <button id="toggle-menu-btn" onclick="toggleMenu()"><span>☰</span> Cài đặt & Tọa độ</button>
+
+    <div id="control-panel">
+        <h2>Hệ Mặt Trời 3D</h2>
+        <div class="info">
+            • <b>Chuột trái:</b> Kéo xoay vũ trụ<br>
+            • <b>Cuộn chuột:</b> Phóng to / Thu nhỏ
+        </div>
+        
+        <label style="font-size: 13px; font-weight: bold; color: #00ffc8;">🔭 Khóa mục tiêu Camera:</label>
+        <select id="focus-select" onchange="focusPlanet(this.value)">
+            <option value="sun">Mặt Trời</option>
+            <option value="mercury">Sao Thủy</option>
+            <option value="venus">Sao Kim</option>
+            <option value="earth">Trái Đất (ISS, JWST, Hubble)</option>
+            <option value="moon">Mặt Trăng</option>
+            <option value="mars">Sao Hỏa (MRO)</option>
+            <option value="jupiter">Sao Mộc (Juno)</option>
+            <option value="saturn">Sao Thổ (Cassini)</option>
+            <option value="uranus">Sao Thiên Vương</option>
+            <option value="neptune">Sao Hải Vương</option>
+            <option value="voyager1">Tàu Voyager 1</option>
+        </select>
+
+        <button id="btn-visual" class="btn active" onclick="setScaleMode('visual')">👁️ Tỉ lệ Trực quan</button>
+        <button id="btn-real" class="btn" onclick="setScaleMode('real')">📏 Tỉ lệ Thực 100%</button>
+        
+        <div class="slider-container">
+            <label>Tốc độ thời gian: <span id="speed-val">1x</span></label>
+            <input type="range" id="time-speed" min="0" max="100" value="10">
+        </div>
+    </div>
+
+    <div id="planet-info">
+        <div id="planet-name">Trái Đất</div>
+        <div id="planet-details"></div>
+    </div>
+
+    <canvas id="solarCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('solarCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = window.innerWidth; height = window.innerHeight;
+            canvas.width = width; canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function toggleMenu() { document.getElementById('control-panel').classList.toggle('hidden'); }
+
+        const DATA = [
+            { id: "sun", name: "Mặt Trời", color: "#ffcc00", radius: 109, distance: 0, speed: 0, type: "star", defaultZoom: 120, mass: "333,000 M<sub>&oplus;</sub>", comp: "Plasma (Hydro, Heli)", temp: "5,500°C" },
+            { id: "mercury", name: "Sao Thủy", color: "#8c8c8c", radius: 0.38, distance: 0.39, speed: 4.15, type: "planet", defaultZoom: 800, mass: "0.055 M<sub>&oplus;</sub>", comp: "Đá, Lõi sắt", temp: "427°C" },
+            { id: "venus", name: "Sao Kim", color: "#e3bb76", radius: 0.95, distance: 0.72, speed: 1.62, type: "planet", defaultZoom: 500, mass: "0.815 M<sub>&oplus;</sub>", comp: "Khí quyển CO<sub>2</sub>, Mây Acid", temp: "462°C" },
+            { id: "earth", name: "Trái Đất", color: "#2b82c9", radius: 1.00, distance: 1.00, speed: 1.00, type: "planet", defaultZoom: 450, mass: "1 M<sub>&oplus;</sub>", comp: "Đá, Nước, N<sub>2</sub>/O<sub>2</sub>", temp: "15°C" },
+            { id: "moon", name: "Mặt Trăng", color: "#b0b0b0", radius: 0.27, distance: 0.0025, speed: 13.3, type: "moon", parent: "earth", defaultZoom: 1800, mass: "0.012 M<sub>&oplus;</sub>", comp: "Đá Silicat", temp: "-50°C" },
+
+            { id: "iss", name: "Trạm ISS", color: "#ffffff", radius: 0.08, distance: 0.0012, speed: 45.0, type: "artificial", parent: "earth", defaultZoom: 3500, mass: "420 Tấn", comp: "Titanium, Nhôm, Solar Panels", temp: "20°C (Bên trong)" },
+            { id: "jwst", name: "Kính JWST", color: "#ffd700", radius: 0.06, distance: 0.006, speed: 4.0, type: "artificial", parent: "earth", defaultZoom: 2000, mass: "6.1 Tấn", comp: "Gương Beryllium mạ vàng", temp: "-233°C" },
+            { id: "hubble", name: "Kính Hubble", color: "#888888", radius: 0.05, distance: 0.0015, speed: 38.0, type: "artificial", parent: "earth", defaultZoom: 3500, mass: "11.1 Tấn", comp: "Nhôm, Gương quang học", temp: "20°C" },
+            
+            { id: "mars", name: "Sao Hỏa", color: "#c1440e", radius: 0.53, distance: 1.52, speed: 0.53, type: "planet", defaultZoom: 600, mass: "0.107 M<sub>&oplus;</sub>", comp: "Đá, Bụi oxit sắt", temp: "-60°C" },
+            { id: "mro", name: "Vệ tinh MRO", color: "#cccccc", radius: 0.05, distance: 0.002, speed: 20.0, type: "artificial", parent: "mars", defaultZoom: 2500, mass: "2.1 Tấn", comp: "Nhôm, Cảm biến Camera", temp: "Không gian" },
+            
+            { id: "jupiter", name: "Sao Mộc", color: "#c88b3a", radius: 11.20, distance: 5.20, speed: 0.084, type: "planet", defaultZoom: 200, mass: "317.8 M<sub>&oplus;</sub>", comp: "Khí (Hydro, Heli)", temp: "-145°C" },
+            { id: "juno", name: "Tàu Juno", color: "#eeeeee", radius: 0.15, distance: 0.05, speed: 15.0, type: "artificial", parent: "jupiter", defaultZoom: 600, mass: "3.6 Tấn", comp: "Titanium, Pin năng lượng lớn", temp: "Không gian" },
+
+            { id: "saturn", name: "Sao Thổ", color: "#e3d19f", radius: 9.45, distance: 9.54, speed: 0.034, type: "planet", hasRing: true, defaultZoom: 250, mass: "95.1 M<sub>&oplus;</sub>", comp: "Khí (Hydro, Heli)", temp: "-178°C" },
+            { id: "cassini", name: "Tàu Cassini", color: "#dddddd", radius: 0.12, distance: 0.06, speed: 12.0, type: "artificial", parent: "saturn", defaultZoom: 600, mass: "5.7 Tấn", comp: "Nhôm, Ăng-ten chảo lớn", temp: "Không gian" },
+
+            { id: "uranus", name: "Sao Thiên Vương", color: "#66b1d1", radius: 4.00, distance: 19.20, speed: 0.011, type: "planet", defaultZoom: 180, mass: "14.5 M<sub>&oplus;</sub>", comp: "Băng, Khí, Đá", temp: "-224°C" },
+            { id: "neptune", name: "Sao Hải Vương", color: "#19328a", radius: 3.88, distance: 30.06, speed: 0.006, type: "planet", defaultZoom: 180, mass: "17.1 M<sub>&oplus;</sub>", comp: "Băng, Khí, Đá", temp: "-214°C" },
+
+            { id: "voyager1", name: "Tàu Voyager 1", color: "#bbbbbb", radius: 0.08, distance: 45.0, speed: 0.002, type: "artificial", parent: "sun", defaultZoom: 300, mass: "722 kg", comp: "Nhôm, Đĩa Vàng", temp: "-250°C" }
+        ];
+
+        const ASTEROIDS = [];
+        for(let i=0; i<600; i++) {
+            let dist = 2.2 + Math.random() * 1.4; 
+            ASTEROIDS.push({ distance: dist, radius: Math.random() * 0.3 + 0.1, type: 'asteroid', angle: Math.random() * Math.PI * 2, speed: 1.5 / Math.sqrt(dist), tilt: (Math.random() - 0.5) * 0.15, color: `rgba(180, 180, 180, ${Math.random() * 0.5 + 0.3})` });
+        }
+
+        const SATURN_RINGS = [];
+        for(let i=0; i<2500; i++) {
+            let t = Math.random(); let rFactor = 1.3 + t * 1.2; 
+            let c = t < 0.2 ? "rgba(200, 180, 130, 0.8)" : (t < 0.5 ? "rgba(180, 160, 100, 0.6)" : (t < 0.8 ? "rgba(220, 200, 150, 0.4)" : "rgba(150, 140, 120, 0.3)"));
+            SATURN_RINGS.push({ rFactor: rFactor, angle: Math.random() * Math.PI * 2, color: c });
+        }
+
+        let scaleMode = 'visual'; 
+        let time = 0, timeSpeed = 1.0;
+        let hoveredItem = null, mouseX = 0, mouseY = 0;
+        let focusedId = "sun";
+        
+        let cam = { yaw: 0.2, pitch: 0.5, zoom: 120, targetX: 0, targetY: 0, targetZ: 0, dragging: false, lastX: 0, lastY: 0 };
+
+        canvas.addEventListener('mousedown', e => { if(e.button===0) { cam.dragging = true; cam.lastX = e.clientX; cam.lastY = e.clientY; }});
+        window.addEventListener('mouseup', e => { if(e.button===0) cam.dragging = false; });
+        canvas.addEventListener('mousemove', e => {
+            if (cam.dragging) {
+                cam.yaw += (e.clientX - cam.lastX) * 0.005;
+                cam.pitch += (e.clientY - cam.lastY) * 0.005;
+                cam.pitch = Math.max(-Math.PI/2 + 0.1, Math.min(Math.PI/2 - 0.1, cam.pitch));
+                cam.lastX = e.clientX; cam.lastY = e.clientY;
+            }
+            mouseX = e.clientX; mouseY = e.clientY;
+        });
+        canvas.addEventListener('wheel', e => {
+            if (e.deltaY < 0) cam.zoom = Math.min(cam.zoom * 1.15, 10000);
+            else cam.zoom = Math.max(cam.zoom * 0.85, 2);
+        });
+
+        document.getElementById('time-speed').addEventListener('input', e => {
+            timeSpeed = (e.target.value / 10) ** 2; document.getElementById('speed-val').innerText = timeSpeed.toFixed(1) + "x";
+        });
+
+        window.setScaleMode = function(mode) {
+            scaleMode = mode;
+            document.getElementById('btn-visual').className = mode === 'visual' ? 'btn active' : 'btn';
+            document.getElementById('btn-real').className = mode === 'real' ? 'btn active' : 'btn';
+            focusPlanet(focusedId); 
+        }
+        window.focusPlanet = function(id) {
+            focusedId = id; document.getElementById('focus-select').value = id;
+            let target = DATA.find(p => p.id === id);
+            if(target) cam.zoom = scaleMode === 'visual' ? target.defaultZoom : 20; 
+        }
+
+        function rotate3D(x, y, z) {
+            let cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+            return { x: x*cy + z*sy, y: x*(sp*sy) + y*cp - z*(sp*cy), z: -x*(cp*sy) + y*sp + z*(cp*cy) };
+        }
+        function project2D(wX, wY, wZ) {
+            let rot = rotate3D(wX - cam.targetX, wY - cam.targetY, wZ - cam.targetZ);
+            return { x2d: rot.x * cam.zoom + width/2, y2d: -rot.y * cam.zoom + height/2, zDepth: rot.z };
+        }
+
+        function getDrawParams(item) {
+            let drawDist, drawRadius;
+            if (scaleMode === 'visual') {
+                if (item.type === 'star') { drawDist = 0; drawRadius = 0.18; } 
+                else if (item.type === 'moon') { drawDist = 0.15; drawRadius = 0.015; }
+                else if (item.type === 'artificial') { drawDist = item.distance * 100; drawRadius = 0.006; } 
+                else if (item.type === 'asteroid') { drawDist = 2 + Math.log(item.distance + 1) * 3.5; drawRadius = item.radius * 0.01; } 
+                else { drawDist = 2 + Math.log(item.distance + 1) * 3.5; drawRadius = (0.2 + Math.log(item.radius + 1) * 0.4) * 0.1; }
+            } else { 
+                drawDist = item.distance * 10; drawRadius = item.radius * 0.001; 
+                if(item.type === 'star') drawRadius = 109 * 0.001; 
+            }
+            return { dist: drawDist, rad: drawRadius };
+        }
+
+        // ĐÃ FIX: Hàm drawOrbit giờ nhận thêm biến 'tilt' để đường chỉ bám đúng tọa độ 3D của tàu
+        function drawOrbit(parentX, parentY, parentZ, distance, color = "rgba(255, 255, 255, 0.15)", tilt = 0) {
+            ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath();
+            for (let i = 0; i <= 200; i++) {
+                let angle = (i / 200) * Math.PI * 2;
+                let lx = distance * Math.cos(angle);
+                let ly = distance * Math.sin(angle) * Math.sin(tilt);
+                let lz = distance * Math.sin(angle) * Math.cos(tilt);
+
+                let p = project2D(parentX + lx, parentY + ly, parentZ + lz);
+                if (i === 0) ctx.moveTo(p.x2d, p.y2d); else ctx.lineTo(p.x2d, p.y2d);
+            }
+            ctx.stroke();
+        }
+
+        function drawSurfaceDetails(item, r) {
+            let id = item.data.id;
+            ctx.save();
+            ctx.translate(item.x2d, item.y2d);
+            ctx.rotate(-Math.PI / 6); 
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.clip();
+
+            // TẨY MỤN MẶT TRỜI: Thay bằng Gradient cuộn sóng Plasma phát sáng
+            if (id === 'sun') {
+                let sGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+                sGrad.addColorStop(0, "rgba(255, 255, 255, 0.8)");
+                sGrad.addColorStop(0.5, "rgba(255, 220, 0, 0.5)");
+                sGrad.addColorStop(1, "rgba(255, 100, 0, 0.8)");
+                ctx.fillStyle = sGrad; ctx.fillRect(-r, -r, r*2, r*2);
+            }
+            else if (id === 'earth') {
+                ctx.fillStyle = "#1e6b38"; 
+                ctx.beginPath(); ctx.arc(-r*0.2, -r*0.1, r*0.5, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(r*0.4, r*0.3, r*0.45, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+                ctx.beginPath(); ctx.ellipse(0, -r*0.9, r*0.6, r*0.2, 0, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(0, r*0.9, r*0.7, r*0.2, 0, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+                ctx.beginPath(); ctx.arc(-r*0.4, r*0.4, r*0.3, 0, Math.PI*2); ctx.fill();
+            } 
+            else if (id === 'jupiter') {
+                ctx.fillStyle = "rgba(255, 255, 255, 0.3)"; ctx.fillRect(-r, -r*0.5, r*2, r*0.2);
+                ctx.fillStyle = "rgba(139, 69, 19, 0.4)"; ctx.fillRect(-r, -r*0.1, r*2, r*0.25);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.2)"; ctx.fillRect(-r, r*0.3, r*2, r*0.15);
+                ctx.fillStyle = "rgba(180, 50, 0, 0.85)"; 
+                ctx.beginPath(); ctx.ellipse(r*0.2, r*0.05, r*0.3, r*0.15, -Math.PI/10, 0, Math.PI*2); ctx.fill();
+            }
+            else if (id === 'saturn') { // Thêm sọc ngang cho sao Thổ
+                ctx.fillStyle = "rgba(200, 180, 140, 0.4)"; ctx.fillRect(-r, -r*0.4, r*2, r*0.2);
+                ctx.fillStyle = "rgba(180, 150, 100, 0.3)"; ctx.fillRect(-r, r*0.1, r*2, r*0.3);
+            }
+            else if (id === 'mars') {
+                ctx.fillStyle = "rgba(100, 20, 0, 0.4)";
+                ctx.beginPath(); ctx.arc(-r*0.2, 0, r*0.4, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(r*0.3, r*0.4, r*0.3, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+                ctx.beginPath(); ctx.arc(0, -r*0.9, r*0.2, 0, Math.PI*2); ctx.fill();
+            }
+            else if (id === 'mercury' || id === 'moon') {
+                ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
+                ctx.beginPath(); ctx.arc(-r*0.3, -r*0.3, r*0.2, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(r*0.4, -r*0.1, r*0.15, 0, Math.PI*2); ctx.fill();
+            }
+            else if (id === 'venus') {
+                let vGrad = ctx.createLinearGradient(-r, -r, r, r);
+                vGrad.addColorStop(0, "rgba(255,255,255,0.4)"); vGrad.addColorStop(0.5, "rgba(0,0,0,0)"); vGrad.addColorStop(1, "rgba(200,100,0,0.3)");
+                ctx.fillStyle = vGrad; ctx.fillRect(-r, -r, r*2, r*2);
+            }
+            else if (id === 'neptune') {
+                ctx.fillStyle = "rgba(0, 0, 50, 0.5)";
+                ctx.beginPath(); ctx.ellipse(-r*0.2, r*0.2, r*0.3, r*0.15, Math.PI/8, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawArtificialSatellite(ctx, item, r) {
+            ctx.save();
+            ctx.translate(item.x2d, item.y2d);
+            ctx.rotate(time * 5); 
+
+            if(item.data.id === 'iss') {
+                ctx.fillStyle = "#555"; ctx.fillRect(-r*1.5, -r*0.2, r*3, r*0.4); 
+                ctx.fillStyle = "#3366cc"; ctx.fillRect(-r*1.2, -r*0.8, r*0.6, r*1.6); ctx.fillRect(r*0.6, -r*0.8, r*0.6, r*1.6);
+                ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0,0, r*0.4, 0, Math.PI*2); ctx.fill(); 
+            } 
+            else if(item.data.id === 'jwst') {
+                ctx.fillStyle = "rgba(200, 200, 255, 0.7)"; 
+                ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r*1.5, r*0.5); ctx.lineTo(-r*1.5, r*0.5); ctx.fill();
+                ctx.fillStyle = "#ffd700"; ctx.beginPath(); ctx.arc(0, -r*0.2, r*0.6, 0, Math.PI*2); ctx.fill();
+            }
+            else if(item.data.id === 'hubble') {
+                ctx.fillStyle = "#888"; ctx.fillRect(-r*0.5, -r*1.2, r*1.0, r*2.4); 
+                ctx.fillStyle = "#4477aa"; ctx.fillRect(-r*2, -r*0.2, r*1.5, r*0.4); ctx.fillRect(r*0.5, -r*0.2, r*1.5, r*0.4); 
+            }
+            else if(item.data.id === 'juno') {
+                ctx.fillStyle = "#333"; ctx.beginPath(); ctx.arc(0,0, r*0.4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "#225588"; 
+                for(let i=0; i<3; i++) {
+                    ctx.rotate(Math.PI*2/3);
+                    ctx.fillRect(0, -r*0.2, r*2.5, r*0.4);
+                }
+            }
+            else if(item.data.id === 'cassini') {
+                ctx.fillStyle = "#ddd"; ctx.beginPath(); ctx.arc(0, -r*0.5, r*1.2, 0, Math.PI*2); ctx.fill(); 
+                ctx.fillStyle = "#888"; ctx.fillRect(-r*0.4, 0, r*0.8, r*1.5); 
+            }
+            else if(item.data.id === 'voyager1') {
+                ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -r*0.5, r*1.5, 0, Math.PI*2); ctx.fill(); 
+                ctx.fillStyle = "#aaa"; ctx.fillRect(-r*0.1, 0, r*0.2, r*3); 
+                ctx.fillStyle = "#ffd700"; ctx.beginPath(); ctx.arc(r*0.5, r*0.5, r*0.3, 0, Math.PI*2); ctx.fill(); 
+            }
+            else {
+                ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0,0, r*0.5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "#222"; ctx.fillRect(-r*1.5, -r*0.1, r*3, r*0.2);
+            }
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.fillStyle = '#010203';
+            ctx.fillRect(0, 0, width, height);
+
+            time += 0.01 * timeSpeed;
+            let renderQueue = [];
+            let lastHovered = hoveredItem;
+            hoveredItem = null;
+            let positions = {};
+
+            DATA.forEach(p => {
+                let params = getDrawParams(p);
+                if (!p.parent) {
+                    let angle = time * p.speed;
+                    p.x3d = params.dist * Math.cos(angle); p.y3d = 0; p.z3d = params.dist * Math.sin(angle);
+                } else {
+                    let parent = positions[p.parent]; let angle = time * p.speed;
+                    let tilt = p.type === 'artificial' ? 0.5 : 0;
+                    p.x3d = parent.x3d + params.dist * Math.cos(angle);
+                    p.y3d = parent.y3d + params.dist * Math.sin(angle) * Math.sin(tilt);
+                    p.z3d = parent.z3d + params.dist * Math.sin(angle) * Math.cos(tilt);
+                }
+                positions[p.id] = p;
+            });
+
+            let targetData = positions[focusedId];
+            if (targetData) {
+                cam.targetX += (targetData.x3d - cam.targetX) * 0.1;
+                cam.targetY += (targetData.y3d - cam.targetY) * 0.1;
+                cam.targetZ += (targetData.z3d - cam.targetZ) * 0.1;
+            }
+
+            DATA.forEach(p => {
+                let params = getDrawParams(p);
+                let isHoveredSat = (lastHovered && lastHovered.data.id === p.id && p.type === 'artificial');
+
+                if (p.distance > 0 && (p.type !== 'artificial' || isHoveredSat)) { 
+                    let color = isHoveredSat ? "rgba(0, 255, 200, 0.8)" : "rgba(255, 255, 255, 0.15)";
+                    let tilt = p.type === 'artificial' ? 0.5 : 0; // ĐÃ TRUYỀN TILT VÀO ĐÂY NÈ!
+                    if (!p.parent) drawOrbit(0, 0, 0, params.dist, color, 0);
+                    else drawOrbit(positions[p.parent].x3d, positions[p.parent].y3d, positions[p.parent].z3d, params.dist, color, tilt);
+                }
+
+                let proj = project2D(p.x3d, p.y3d, p.z3d);
+                let screenRadius = Math.max(params.rad * cam.zoom, (p.type==='artificial'? 3 : 1.5)); 
+
+                renderQueue.push({ type: p.type, data: p, x2d: proj.x2d, y2d: proj.y2d, zDepth: proj.zDepth, drawRadius: screenRadius, color: p.color, hasRing: p.hasRing, x3d: p.x3d, y3d: p.y3d, z3d: p.z3d });
+
+                if (p.hasRing) {
+                    let base3DRadius = screenRadius / cam.zoom; 
+                    SATURN_RINGS.forEach(particle => {
+                        let baseR = base3DRadius * particle.rFactor;
+                        let lx = Math.cos(particle.angle) * baseR, lz = Math.sin(particle.angle) * baseR;
+                        let tilt = 25 * Math.PI / 180;
+                        let partProj = project2D(p.x3d + lx, p.y3d - lz*Math.sin(tilt), p.z3d + lz*Math.cos(tilt));
+                        renderQueue.push({ type: 'ring_particle', x2d: partProj.x2d, y2d: partProj.y2d, zDepth: partProj.zDepth, drawRadius: Math.max((scaleMode === 'visual' ? 0.015 : 0.002) * cam.zoom, 0.8), color: particle.color });
+                    });
+                }
+            });
+
+            ASTEROIDS.forEach(ast => {
+                let params = getDrawParams(ast);
+                let angle = ast.angle + time * ast.speed;
+                let p = project2D(params.dist * Math.cos(angle), params.dist * Math.sin(angle) * ast.tilt, params.dist * Math.sin(angle));
+                renderQueue.push({ type: 'asteroid', x2d: p.x2d, y2d: p.y2d, zDepth: p.zDepth, drawRadius: Math.max(params.rad * cam.zoom, 0.5), color: ast.color });
+            });
+
+            renderQueue.sort((a, b) => a.zDepth - b.zDepth);
+
+            document.getElementById('planet-info').style.display = 'none';
+            for(let i = renderQueue.length - 1; i >= 0; i--) {
+                let item = renderQueue[i];
+                if(item.type === 'planet' || item.type === 'star' || item.type === 'moon' || item.type === 'artificial') {
+                    let hitRadius = Math.max(item.drawRadius, 15); 
+                    if(Math.hypot(mouseX - item.x2d, mouseY - item.y2d) <= hitRadius) {
+                        hoveredItem = item;
+                        document.getElementById('planet-info').style.display = 'block';
+                        document.getElementById('planet-name').innerText = item.data.name;
+                        document.getElementById('planet-name').style.color = item.data.color;
+                        
+                        let parentText = item.data.parent ? `<div class="parent-alert">Đang bay quanh: ${DATA.find(x=>x.id===item.data.parent).name}</div>` : '';
+                        let distanceText = item.data.distance === 0 ? "Trung tâm Hệ" : `${item.data.distance} AU`;
+                        let moonsText = item.data.moons !== undefined ? `<div class="param-row"><span class="param-label">Số vệ tinh:</span> <span class="param-value">${item.data.moons}</span></div>` : '';
+
+                        document.getElementById('planet-details').innerHTML = `
+                            <div class="param-row"><span class="param-label">Khoảng cách:</span> <span class="param-value">${distanceText}</span></div>
+                            <div class="param-row"><span class="param-label">Khối lượng:</span> <span class="param-value">${item.data.mass}</span></div>
+                            <div class="param-row"><span class="param-label">Nhiệt độ:</span> <span class="param-value">${item.data.temp}</span></div>
+                            <div class="param-row"><span class="param-label">Cấu tạo:</span> <span class="param-value">${item.data.comp}</span></div>
+                            ${moonsText}
+                            ${parentText}
+                        `;
+                        break;
+                    }
+                }
+            }
+
+            renderQueue.forEach(item => {
+                if(item.type === 'asteroid' || item.type === 'ring_particle') {
+                    ctx.fillStyle = item.color; ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.fill(); return;
+                }
+
+                if (item.type === 'artificial') {
+                    drawArtificialSatellite(ctx, item, item.drawRadius);
+                } else {
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.fill();
+
+                    drawSurfaceDetails(item, item.drawRadius);
+
+                    let grad = ctx.createRadialGradient(item.x2d - item.drawRadius*0.3, item.y2d - item.drawRadius*0.3, item.drawRadius*0.1, item.x2d, item.y2d, item.drawRadius);
+                    grad.addColorStop(0, "rgba(255, 255, 255, 0.25)");
+                    if (item.type === 'star') grad.addColorStop(1, "rgba(255, 100, 0, 0.1)");
+                    else { grad.addColorStop(0.6, "rgba(0, 0, 0, 0)"); grad.addColorStop(1, "rgba(0, 0, 0, 0.85)"); }
+                    ctx.fillStyle = grad;
+                    ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.fill();
+
+                    if(item.type === 'star') {
+                        ctx.shadowBlur = 60 * (cam.zoom/120); ctx.shadowColor = item.color;
+                        ctx.strokeStyle = "rgba(255, 200, 0, 0.4)"; ctx.lineWidth = item.drawRadius*0.15;
+                        ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.stroke();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+
+                if(hoveredItem === item) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius+2, 0, Math.PI*2); ctx.stroke(); }
+
+                if (hoveredItem === item || focusedId === item.data?.id) {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.7)"; let textW = ctx.measureText(item.data.name).width + 20;
+                    ctx.fillRect(item.x2d + item.drawRadius + 10, item.y2d - 15, textW, 30);
+                    ctx.fillStyle = (focusedId === item.data.id) ? "#ffcc00" : "#00ffc8";
+                    ctx.font = "bold 14px Arial"; ctx.fillText(item.data.name, item.x2d + item.drawRadius + 20, item.y2d + 5);
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html> -->
+
+
+<!-- version 3 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Solar System V22 - Interactive UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #010203; overflow: hidden;
+            font-family: 'Nunito Sans', sans-serif;
+            color: #fff; user-select: none;
+        }
+        canvas { display: block; }
+        
+        #toggle-menu-btn {
+            position: absolute; top: 20px; left: 20px; z-index: 20;
+            background: rgba(10, 15, 25, 0.85); color: #00ffc8;
+            border: 1px solid rgba(255,255,255,0.1); padding: 10px 20px;
+            border-radius: 6px; cursor: pointer; font-weight: 700;
+            backdrop-filter: blur(10px); transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            text-transform: uppercase; font-size: 12px; letter-spacing: 1px;
+        }
+        #toggle-menu-btn:hover { background: rgba(20, 30, 45, 0.9); transform: scale(1.02); }
+
+        #control-panel {
+            position: absolute; top: 70px; left: 20px; 
+            background: rgba(10, 15, 25, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 24px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            width: 280px; z-index: 10;
+            max-height: 80vh; overflow-y: auto; 
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+        }
+        #control-panel.hidden { transform: translateX(-120%); opacity: 0; pointer-events: none; }
+
+        #control-panel::-webkit-scrollbar { width: 4px; }
+        #control-panel::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); border-radius: 10px; }
+        #control-panel::-webkit-scrollbar-thumb { background: rgba(0, 255, 200, 0.3); border-radius: 10px; }
+
+        h2 { margin: 0 0 15px 0; color: #00ffc8; font-size: 18px; text-transform: uppercase; letter-spacing: 2px; font-weight: 900;}
+        .info { font-size: 13px; color: #8892b0; margin-bottom: 20px; line-height: 1.6; font-weight: 400;}
+        .highlight-text { color: #00ffc8; font-weight: 700; }
+        
+        .btn {
+            background: #1a73e8; color: white; border: none;
+            padding: 10px 15px; width: 100%; border-radius: 6px;
+            font-weight: 700; cursor: pointer; margin-bottom: 10px; transition: 0.2s;
+            text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; font-family: 'Nunito Sans', sans-serif;
+        }
+        .btn:hover { background: #1557b0; }
+        .btn.active { background: #00ffc8; color: #000; }
+
+        .slider-container { margin-top: 20px; }
+        .slider-container label { font-size: 12px; font-weight: 800; display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; color: #8892b0;}
+        input[type=range], select { 
+            width: 100%; cursor: pointer; padding: 10px; border-radius: 6px; box-sizing: border-box;
+            background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 15px; font-weight: 600; outline: none; font-family: 'Nunito Sans', sans-serif; font-size: 13px;
+        }
+        select option { background: #0a0f19; color: #fff; }
+        select optgroup { background: #05080f; color: #00ffc8; font-style: normal; font-weight: 800; text-transform: uppercase;}
+
+        #planet-info {
+            position: absolute; bottom: 24px; right: 24px;
+            background: rgba(10, 15, 25, 0.9); padding: 24px;
+            border-radius: 12px; border-left: 4px solid #00ffc8;
+            display: none; pointer-events: none; z-index: 10;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            width: 320px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        #planet-name { font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 15px rgba(0,255,200,0.2);}
+        
+        .param-row {
+            display: flex; justify-content: space-between;
+            margin-bottom: 10px; padding-bottom: 10px;
+            border-bottom: 1px dashed rgba(255,255,255,0.1); font-size: 13px;
+        }
+        .param-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .param-label { color: #8892b0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px; align-self: flex-end;}
+        .param-value { color: #e6f1ff; text-align: right; max-width: 65%; font-weight: 600;}
+        .parent-alert { color: #ffcc00; font-style: italic; font-size: 12px; margin-top: 12px; text-align: center; font-weight: 600; letter-spacing: 0.5px;}
+    </style>
+</head>
+<body>
+
+    <button id="toggle-menu-btn" onclick="toggleMenu()">Menu & Target</button>
+
+    <div id="control-panel">
+        <h2>3D Solar System</h2>
+        <div class="info">
+            • <b>Left Click:</b> Drag to rotate<br>
+            • <b>Scroll:</b> Zoom in / out<br>
+            • <span class="highlight-text">Double Click:</span> Auto-track target
+        </div>
+        
+        <label>Camera Target:</label>
+        <select id="focus-select" onchange="focusPlanet(this.value)">
+            <option value="sun">Sun (Center)</option>
+            
+            <optgroup label="Inner System">
+                <option value="mercury">Mercury</option>
+                <option value="venus">Venus</option>
+                <option value="earth">Earth</option>
+                <option value="moon">&nbsp;&nbsp;-- Moon</option>
+                <option value="mars">Mars</option>
+                <option value="phobos">&nbsp;&nbsp;-- Phobos</option>
+                <option value="deimos">&nbsp;&nbsp;-- Deimos</option>
+            </optgroup>
+
+            <optgroup label="Outer System">
+                <option value="jupiter">Jupiter</option>
+                <option value="io">&nbsp;&nbsp;-- Io</option>
+                <option value="europa">&nbsp;&nbsp;-- Europa</option>
+                <option value="ganymede">&nbsp;&nbsp;-- Ganymede</option>
+                <option value="callisto">&nbsp;&nbsp;-- Callisto</option>
+                <option value="saturn">Saturn</option>
+                <option value="titan">&nbsp;&nbsp;-- Titan</option>
+                <option value="enceladus">&nbsp;&nbsp;-- Enceladus</option>
+                <option value="uranus">Uranus</option>
+                <option value="neptune">Neptune</option>
+                <option value="triton">&nbsp;&nbsp;-- Triton</option>
+            </optgroup>
+
+            <optgroup label="Dwarf Planets">
+                <option value="pluto">Pluto</option>
+                <option value="charon">&nbsp;&nbsp;-- Charon</option>
+            </optgroup>
+
+            <optgroup label="Artificial Probes & Stations">
+                <option value="iss">ISS (Earth)</option>
+                <option value="tiangong">Tiangong (Earth)</option>
+                <option value="hubble">Hubble Telescope (Earth)</option>
+                <option value="jwst">James Webb (Earth)</option>
+                <option value="sputnik">Sputnik 1 (Earth)</option>
+                <option value="lro">LRO (Moon)</option>
+                <option value="mro">MRO (Mars)</option>
+                <option value="marsexpress">Mars Express</option>
+                <option value="juno">Juno (Jupiter)</option>
+                <option value="galileo">Galileo (Jupiter)</option>
+                <option value="cassini">Cassini (Saturn)</option>
+                <option value="parker">Parker Solar Probe</option>
+                <option value="voyager1">Voyager 1 (Deep Space)</option>
+                <option value="voyager2">Voyager 2 (Deep Space)</option>
+                <option value="newhorizons">New Horizons (Deep Space)</option>
+            </optgroup>
+        </select>
+
+        <button id="btn-visual" class="btn active" onclick="setScaleMode('visual')">Visual Scale</button>
+        <button id="btn-real" class="btn" onclick="setScaleMode('real')">Real Scale 100%</button>
+        
+        <div class="slider-container">
+            <label>Time Speed: <span id="speed-val" style="color: #fff; float: right;">1.0x</span></label>
+            <input type="range" id="time-speed" min="0" max="100" value="10">
+        </div>
+    </div>
+
+    <div id="planet-info">
+        <div id="planet-name">Earth</div>
+        <div id="planet-details"></div>
+    </div>
+
+    <canvas id="solarCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('solarCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = window.innerWidth; height = window.innerHeight;
+            canvas.width = width; canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function toggleMenu() { document.getElementById('control-panel').classList.toggle('hidden'); }
+
+        const DATA = [
+            // STAR & PLANETS
+            { id: "sun", name: "Sun", color: "#ffcc00", radius: 109, distance: 0, speed: 0, tilt: 0, type: "star", defaultZoom: 120, mass: "333,000 M<sub>&oplus;</sub>", comp: "Plasma (H, He)", temp: "5,500°C" },
+            { id: "mercury", name: "Mercury", color: "#8c8c8c", radius: 0.38, distance: 0.39, speed: 4.15, tilt: 0.12, type: "planet", defaultZoom: 800, mass: "0.055 M<sub>&oplus;</sub>", comp: "Rock, Iron Core", temp: "427°C" },
+            { id: "venus", name: "Venus", color: "#e3bb76", radius: 0.95, distance: 0.72, speed: 1.62, tilt: 0.06, type: "planet", defaultZoom: 500, mass: "0.815 M<sub>&oplus;</sub>", comp: "CO<sub>2</sub> Atmosphere", temp: "462°C" },
+            { id: "earth", name: "Earth", color: "#2b82c9", radius: 1.00, distance: 1.00, speed: 1.00, tilt: 0, type: "planet", defaultZoom: 450, mass: "1 M<sub>&oplus;</sub>", comp: "Rock, Water, N<sub>2</sub>/O<sub>2</sub>", temp: "15°C" },
+            { id: "mars", name: "Mars", color: "#c1440e", radius: 0.53, distance: 1.52, speed: 0.53, tilt: 0.03, type: "planet", defaultZoom: 600, mass: "0.107 M<sub>&oplus;</sub>", comp: "Rock, Iron Oxide", temp: "-60°C" },
+            { id: "jupiter", name: "Jupiter", color: "#c88b3a", radius: 11.20, distance: 5.20, speed: 0.084, tilt: 0.02, type: "planet", defaultZoom: 200, mass: "317.8 M<sub>&oplus;</sub>", comp: "Gas Giant (H, He)", temp: "-145°C" },
+            { id: "saturn", name: "Saturn", color: "#e3d19f", radius: 9.45, distance: 9.54, speed: 0.034, tilt: 0.04, type: "planet", hasRing: true, defaultZoom: 250, mass: "95.1 M<sub>&oplus;</sub>", comp: "Gas Giant (H, He)", temp: "-178°C" },
+            { id: "uranus", name: "Uranus", color: "#66b1d1", radius: 4.00, distance: 19.20, speed: 0.011, tilt: 0.01, type: "planet", defaultZoom: 180, mass: "14.5 M<sub>&oplus;</sub>", comp: "Ice, Gas, Rock", temp: "-224°C" },
+            { id: "neptune", name: "Neptune", color: "#19328a", radius: 3.88, distance: 30.06, speed: 0.006, tilt: 0.03, type: "planet", defaultZoom: 180, mass: "17.1 M<sub>&oplus;</sub>", comp: "Ice, Gas, Rock", temp: "-214°C" },
+            { id: "pluto", name: "Pluto", color: "#ddccaa", radius: 0.18, distance: 39.48, speed: 0.004, tilt: 0.3, type: "planet", defaultZoom: 300, mass: "0.002 M<sub>&oplus;</sub>", comp: "Rock, Nitrogen Ice", temp: "-229°C" },
+
+            // NATURAL SATELLITES
+            { id: "moon", name: "Moon", color: "#b0b0b0", radius: 0.27, distance: 0.0025, speed: 13.3, tilt: 0.09, type: "moon", parent: "earth", defaultZoom: 1800, mass: "0.012 M<sub>&oplus;</sub>", comp: "Silicate Rock", temp: "-50°C" },
+            { id: "phobos", name: "Phobos", color: "#887766", radius: 0.08, distance: 0.0012, speed: 40.0, tilt: 0.02, type: "moon", parent: "mars", defaultZoom: 4000, mass: "Very Low", comp: "Carbonaceous Rock", temp: "-40°C" },
+            { id: "deimos", name: "Deimos", color: "#998877", radius: 0.05, distance: 0.0028, speed: 10.0, tilt: 0.05, type: "moon", parent: "mars", defaultZoom: 4000, mass: "Very Low", comp: "Carbonaceous Rock", temp: "-40°C" },
+            { id: "io", name: "Io", color: "#ffcc00", radius: 0.28, distance: 0.0028, speed: 21.0, tilt: 0.01, type: "moon", parent: "jupiter", defaultZoom: 1500, mass: "0.015 M<sub>&oplus;</sub>", comp: "Rock, Sulfur", temp: "-130°C" },
+            { id: "europa", name: "Europa", color: "#eeeeee", radius: 0.24, distance: 0.0045, speed: 10.5, tilt: 0.01, type: "moon", parent: "jupiter", defaultZoom: 1500, mass: "0.008 M<sub>&oplus;</sub>", comp: "Ice Crust, Ocean", temp: "-160°C" },
+            { id: "ganymede", name: "Ganymede", color: "#aaaaaa", radius: 0.41, distance: 0.007, speed: 5.2, tilt: 0.01, type: "moon", parent: "jupiter", defaultZoom: 1000, mass: "0.025 M<sub>&oplus;</sub>", comp: "Rock, Ice", temp: "-163°C" },
+            { id: "callisto", name: "Callisto", color: "#888888", radius: 0.38, distance: 0.012, speed: 2.2, tilt: 0.01, type: "moon", parent: "jupiter", defaultZoom: 800, mass: "0.018 M<sub>&oplus;</sub>", comp: "Rock, Ice, Craters", temp: "-139°C" },
+            { id: "titan", name: "Titan", color: "#cc8833", radius: 0.40, distance: 0.008, speed: 4.5, tilt: 0.01, type: "moon", parent: "saturn", defaultZoom: 1200, mass: "0.022 M<sub>&oplus;</sub>", comp: "Dense N<sub>2</sub> Atmosphere", temp: "-179°C" },
+            { id: "enceladus", name: "Enceladus", color: "#ffffff", radius: 0.04, distance: 0.0016, speed: 28.0, tilt: 0.01, type: "moon", parent: "saturn", defaultZoom: 4000, mass: "0.00001 M<sub>&oplus;</sub>", comp: "Pure Ice, Geysers", temp: "-201°C" },
+            { id: "triton", name: "Triton", color: "#bbddee", radius: 0.21, distance: 0.0023, speed: -8.0, tilt: 2.7, type: "moon", parent: "neptune", defaultZoom: 2000, mass: "0.003 M<sub>&oplus;</sub>", comp: "Nitrogen Ice, Rock", temp: "-235°C" },
+            { id: "charon", name: "Charon", color: "#aaaaaa", radius: 0.09, distance: 0.0015, speed: 6.0, tilt: 0.1, type: "moon", parent: "pluto", defaultZoom: 4000, mass: "0.0002 M<sub>&oplus;</sub>", comp: "Water Ice, Rock", temp: "-220°C" },
+
+            // ARTIFICIAL SATELLITES & PROBES
+            { id: "iss", name: "ISS", color: "#ffffff", radius: 0.08, distance: 0.0012, speed: 45.0, tilt: 0.9, type: "artificial", parent: "earth", defaultZoom: 3500, mass: "420 Tons", comp: "Titanium, Aluminum", temp: "20°C" },
+            { id: "tiangong", name: "Tiangong", color: "#eeeeee", radius: 0.07, distance: 0.0014, speed: 42.0, tilt: 0.7, type: "artificial", parent: "earth", defaultZoom: 3500, mass: "100 Tons", comp: "Aluminum, Modules", temp: "20°C" },
+            { id: "jwst", name: "JWST", color: "#ffd700", radius: 0.06, distance: 0.006, speed: 4.0, tilt: 0, type: "artificial", parent: "earth", defaultZoom: 2000, mass: "6.1 Tons", comp: "Gold-plated Beryllium", temp: "-233°C" },
+            { id: "hubble", name: "Hubble", color: "#888888", radius: 0.05, distance: 0.0015, speed: 38.0, tilt: 0.5, type: "artificial", parent: "earth", defaultZoom: 3500, mass: "11.1 Tons", comp: "Aluminum, Optics", temp: "20°C" },
+            { id: "sputnik", name: "Sputnik 1", color: "#cccccc", radius: 0.03, distance: 0.002, speed: 35.0, tilt: 1.1, type: "artificial", parent: "earth", defaultZoom: 5000, mass: "83.6 kg", comp: "Aluminum Alloy", temp: "Space Vacuum" },
+            { id: "lro", name: "LRO", color: "#ffffff", radius: 0.04, distance: 0.0008, speed: 25.0, tilt: 1.5, type: "artificial", parent: "moon", defaultZoom: 6000, mass: "1.9 Tons", comp: "Optical Cameras", temp: "Space Vacuum" },
+            { id: "mro", name: "MRO", color: "#cccccc", radius: 0.05, distance: 0.002, speed: 20.0, tilt: 1.2, type: "artificial", parent: "mars", defaultZoom: 2500, mass: "2.1 Tons", comp: "Aluminum, Radar", temp: "Space Vacuum" },
+            { id: "marsexpress", name: "Mars Express", color: "#cc4400", radius: 0.05, distance: 0.003, speed: 18.0, tilt: 0.4, type: "artificial", parent: "mars", defaultZoom: 3000, mass: "1.1 Tons", comp: "Solar Arrays", temp: "Space Vacuum" },
+            { id: "juno", name: "Juno", color: "#eeeeee", radius: 0.15, distance: 0.05, speed: 15.0, tilt: 1.2, type: "artificial", parent: "jupiter", defaultZoom: 600, mass: "3.6 Tons", comp: "Large Solar Arrays", temp: "Space Vacuum" },
+            { id: "galileo", name: "Galileo", color: "#aaaaaa", radius: 0.08, distance: 0.08, speed: 10.0, tilt: 0.1, type: "artificial", parent: "jupiter", defaultZoom: 1000, mass: "2.3 Tons", comp: "Alloy, Antennas", temp: "Space Vacuum" },
+            { id: "cassini", name: "Cassini", color: "#dddddd", radius: 0.12, distance: 0.06, speed: 12.0, tilt: 0.3, type: "artificial", parent: "saturn", defaultZoom: 600, mass: "5.7 Tons", comp: "Large Dish Antenna", temp: "Space Vacuum" },
+
+            // DEEP SPACE PROBES
+            { id: "parker", name: "Parker Solar Probe", color: "#ff6600", radius: 0.05, distance: 0.1, speed: 15.0, tilt: 0.1, type: "artificial", parent: "sun", defaultZoom: 2000, mass: "685 kg", comp: "Carbon Shield", temp: "1,377°C" },
+            { id: "voyager1", name: "Voyager 1", color: "#bbbbbb", radius: 0.08, distance: 45.0, speed: 0.002, tilt: 0.6, type: "artificial", parent: "sun", defaultZoom: 300, mass: "722 kg", comp: "Golden Record", temp: "-250°C" },
+            { id: "voyager2", name: "Voyager 2", color: "#cccccc", radius: 0.08, distance: 38.0, speed: 0.0025, tilt: -0.5, type: "artificial", parent: "sun", defaultZoom: 350, mass: "722 kg", comp: "Antenna, RTG", temp: "-250°C" },
+            { id: "newhorizons", name: "New Horizons", color: "#ffd700", radius: 0.07, distance: 42.0, speed: 0.0028, tilt: 0.05, type: "artificial", parent: "sun", defaultZoom: 400, mass: "478 kg", comp: "Titanium, Optics", temp: "-230°C" }
+        ];
+
+        const ASTEROIDS = [];
+        for(let i=0; i<600; i++) {
+            let dist = 2.2 + Math.random() * 1.4; 
+            ASTEROIDS.push({ distance: dist, radius: Math.random() * 0.3 + 0.1, type: 'asteroid', angle: Math.random() * Math.PI * 2, speed: 1.5 / Math.sqrt(dist), tilt: (Math.random() - 0.5) * 0.15, color: `rgba(180, 180, 180, ${Math.random() * 0.5 + 0.3})` });
+        }
+
+        const SATURN_RINGS = [];
+        for(let i=0; i<2500; i++) {
+            let t = Math.random(); let rFactor = 1.3 + t * 1.2; 
+            let c = t < 0.2 ? "rgba(200, 180, 130, 0.8)" : (t < 0.5 ? "rgba(180, 160, 100, 0.6)" : (t < 0.8 ? "rgba(220, 200, 150, 0.4)" : "rgba(150, 140, 120, 0.3)"));
+            SATURN_RINGS.push({ rFactor: rFactor, angle: Math.random() * Math.PI * 2, color: c });
+        }
+
+        let scaleMode = 'visual'; 
+        let time = 0, timeSpeed = 1.0;
+        let hoveredItem = null, mouseX = 0, mouseY = 0;
+        let focusedId = "sun";
+        
+        let cam = { yaw: 0.2, pitch: 0.5, zoom: 120, targetX: 0, targetY: 0, targetZ: 0, dragging: false, lastX: 0, lastY: 0 };
+
+        canvas.addEventListener('mousedown', e => { if(e.button===0) { cam.dragging = true; cam.lastX = e.clientX; cam.lastY = e.clientY; }});
+        window.addEventListener('mouseup', e => { if(e.button===0) cam.dragging = false; });
+        canvas.addEventListener('mousemove', e => {
+            if (cam.dragging) {
+                cam.yaw += (e.clientX - cam.lastX) * 0.005;
+                cam.pitch += (e.clientY - cam.lastY) * 0.005;
+                cam.pitch = Math.max(-Math.PI/2 + 0.1, Math.min(Math.PI/2 - 0.1, cam.pitch));
+                cam.lastX = e.clientX; cam.lastY = e.clientY;
+            }
+            mouseX = e.clientX; mouseY = e.clientY;
+        });
+        canvas.addEventListener('wheel', e => {
+            if (e.deltaY < 0) cam.zoom = Math.min(cam.zoom * 1.15, 12000);
+            else cam.zoom = Math.max(cam.zoom * 0.85, 1);
+        });
+
+        // --- DOUBLE CLICK EVENT CHO TÍNH NĂNG TỰ ĐỘNG KHÓA MỤC TIÊU ---
+        canvas.addEventListener('dblclick', e => {
+            if (hoveredItem && hoveredItem.data && hoveredItem.data.id) {
+                focusPlanet(hoveredItem.data.id);
+            }
+        });
+
+        document.getElementById('time-speed').addEventListener('input', e => {
+            timeSpeed = (e.target.value / 10) ** 2; document.getElementById('speed-val').innerText = timeSpeed.toFixed(1) + "x";
+        });
+
+        window.setScaleMode = function(mode) {
+            scaleMode = mode;
+            document.getElementById('btn-visual').className = mode === 'visual' ? 'btn active' : 'btn';
+            document.getElementById('btn-real').className = mode === 'real' ? 'btn active' : 'btn';
+            focusPlanet(focusedId); 
+        }
+        window.focusPlanet = function(id) {
+            focusedId = id; 
+            document.getElementById('focus-select').value = id;
+            let target = DATA.find(p => p.id === id);
+            if(target) cam.zoom = scaleMode === 'visual' ? target.defaultZoom : 20; 
+        }
+
+        function rotate3D(x, y, z) {
+            let cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+            return { x: x*cy + z*sy, y: x*(sp*sy) + y*cp - z*(sp*cy), z: -x*(cp*sy) + y*sp + z*(cp*cy) };
+        }
+        function project2D(wX, wY, wZ) {
+            let rot = rotate3D(wX - cam.targetX, wY - cam.targetY, wZ - cam.targetZ);
+            return { x2d: rot.x * cam.zoom + width/2, y2d: -rot.y * cam.zoom + height/2, zDepth: rot.z };
+        }
+
+        function getDrawParams(item) {
+            let drawDist, drawRadius;
+            if (scaleMode === 'visual') {
+                if (item.type === 'star') { drawDist = 0; drawRadius = 0.18; } 
+                else if (item.type === 'moon') { 
+                    drawDist = 0.10 + Math.log(item.distance*1000) * 0.05; 
+                    drawRadius = Math.max(0.01, item.radius * 0.05); 
+                }
+                else if (item.type === 'artificial') { 
+                    if (item.parent === 'sun') drawDist = 2 + Math.log(item.distance + 1) * 3.5;
+                    else drawDist = item.distance * 100; 
+                    drawRadius = 0.006; 
+                } 
+                else if (item.type === 'asteroid') { drawDist = 2 + Math.log(item.distance + 1) * 3.5; drawRadius = item.radius * 0.01; } 
+                else { drawDist = 2 + Math.log(item.distance + 1) * 3.5; drawRadius = (0.2 + Math.log(item.radius + 1) * 0.4) * 0.1; }
+            } else { 
+                drawDist = item.distance * 10; drawRadius = item.radius * 0.001; 
+                if(item.type === 'star') drawRadius = 109 * 0.001; 
+            }
+            return { dist: drawDist, rad: drawRadius };
+        }
+
+        function drawOrbit(parentX, parentY, parentZ, distance, color = "rgba(255, 255, 255, 0.15)", tilt = 0) {
+            ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath();
+            for (let i = 0; i <= 200; i++) {
+                let angle = (i / 200) * Math.PI * 2;
+                let lx = distance * Math.cos(angle);
+                let ly = distance * Math.sin(angle) * Math.sin(tilt);
+                let lz = distance * Math.sin(angle) * Math.cos(tilt);
+
+                let p = project2D(parentX + lx, parentY + ly, parentZ + lz);
+                if (i === 0) ctx.moveTo(p.x2d, p.y2d); else ctx.lineTo(p.x2d, p.y2d);
+            }
+            ctx.stroke();
+        }
+
+        function drawSurfaceDetails(item, r) {
+            let id = item.data.id;
+            ctx.save();
+            ctx.translate(item.x2d, item.y2d);
+            ctx.rotate(-Math.PI / 6); 
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.clip();
+
+            if (id === 'sun') {
+                let sGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+                sGrad.addColorStop(0, "rgba(255, 255, 255, 0.8)"); sGrad.addColorStop(0.5, "rgba(255, 220, 0, 0.5)"); sGrad.addColorStop(1, "rgba(255, 100, 0, 0.8)");
+                ctx.fillStyle = sGrad; ctx.fillRect(-r, -r, r*2, r*2);
+            }
+            else if (id === 'earth') {
+                ctx.fillStyle = "#1e6b38"; 
+                ctx.beginPath(); ctx.arc(-r*0.2, -r*0.1, r*0.5, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.arc(r*0.4, r*0.3, r*0.45, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.9)"; ctx.beginPath(); ctx.ellipse(0, -r*0.9, r*0.6, r*0.2, 0, 0, Math.PI*2); ctx.fill();
+            } 
+            else if (id === 'jupiter') {
+                ctx.fillStyle = "rgba(255, 255, 255, 0.3)"; ctx.fillRect(-r, -r*0.5, r*2, r*0.2);
+                ctx.fillStyle = "rgba(139, 69, 19, 0.4)"; ctx.fillRect(-r, -r*0.1, r*2, r*0.25);
+                ctx.fillStyle = "rgba(180, 50, 0, 0.85)"; ctx.beginPath(); ctx.ellipse(r*0.2, r*0.05, r*0.3, r*0.15, -Math.PI/10, 0, Math.PI*2); ctx.fill();
+            }
+            else if (id === 'pluto') {
+                ctx.fillStyle = "rgba(255, 240, 220, 0.8)";
+                ctx.beginPath(); ctx.arc(-r*0.1, 0, r*0.4, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(r*0.2, -r*0.1, r*0.3, 0, Math.PI*2); ctx.fill();
+            }
+            else if (id === 'mars') {
+                ctx.fillStyle = "rgba(100, 20, 0, 0.4)"; ctx.beginPath(); ctx.arc(-r*0.2, 0, r*0.4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.7)"; ctx.beginPath(); ctx.arc(0, -r*0.9, r*0.2, 0, Math.PI*2); ctx.fill();
+            }
+            else if (id === 'io') {
+                ctx.fillStyle = "rgba(200, 50, 0, 0.7)"; ctx.beginPath(); ctx.arc(-r*0.2, -r*0.3, r*0.15, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(r*0.3, r*0.1, r*0.2, 0, Math.PI*2); ctx.fill();
+            }
+            else if (id === 'europa') {
+                ctx.strokeStyle = "rgba(150, 50, 0, 0.4)"; ctx.lineWidth = r*0.05;
+                ctx.beginPath(); ctx.moveTo(-r, -r*0.5); ctx.lineTo(r, r*0.2); ctx.stroke();
+            }
+            else if (id === 'titan') {
+                let vGrad = ctx.createRadialGradient(0,0,r*0.5, 0,0,r);
+                vGrad.addColorStop(0, "rgba(200,100,0,0)"); vGrad.addColorStop(1, "rgba(255,150,50,0.6)");
+                ctx.fillStyle = vGrad; ctx.fillRect(-r, -r, r*2, r*2);
+            }
+            else if (id === 'venus') {
+                let vGrad = ctx.createLinearGradient(-r, -r, r, r);
+                vGrad.addColorStop(0, "rgba(255,255,255,0.4)"); vGrad.addColorStop(0.5, "rgba(0,0,0,0)"); vGrad.addColorStop(1, "rgba(200,100,0,0.3)");
+                ctx.fillStyle = vGrad; ctx.fillRect(-r, -r, r*2, r*2);
+            }
+            ctx.restore();
+        }
+
+        function drawArtificialSatellite(ctx, item, r) {
+            ctx.save(); ctx.translate(item.x2d, item.y2d); ctx.rotate(time * 5); 
+            if(item.data.id === 'iss') {
+                ctx.fillStyle = "#555"; ctx.fillRect(-r*1.5, -r*0.2, r*3, r*0.4); 
+                ctx.fillStyle = "#3366cc"; ctx.fillRect(-r*1.2, -r*0.8, r*0.6, r*1.6); ctx.fillRect(r*0.6, -r*0.8, r*0.6, r*1.6);
+            } 
+            else if(item.data.id === 'tiangong') {
+                ctx.fillStyle = "#cc0000"; ctx.fillRect(-r*0.2, -r*0.2, r*0.4, r*0.4);
+                ctx.fillStyle = "#aaa"; ctx.fillRect(-r*1.5, -r*0.1, r*3, r*0.2); 
+                ctx.fillStyle = "#225588"; ctx.fillRect(-r*1.2, -r*0.6, r*0.4, r*1.2); ctx.fillRect(r*0.8, -r*0.6, r*0.4, r*1.2);
+            }
+            else if(item.data.id === 'sputnik') {
+                ctx.fillStyle = "#ccc"; ctx.beginPath(); ctx.arc(0,0, r*0.6, 0, Math.PI*2); ctx.fill();
+                ctx.strokeStyle = "#888"; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-r*2, r*2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(r*2, r*2); ctx.stroke();
+            }
+            else if(item.data.id === 'lro') {
+                ctx.fillStyle = "#ccc"; ctx.fillRect(-r*0.5, -r*0.8, r, r*1.6);
+                ctx.fillStyle = "#225588"; ctx.fillRect(r*0.5, -r*0.4, r*1.5, r*0.8);
+            }
+            else if(item.data.id === 'marsexpress') {
+                ctx.fillStyle = "#d4af37"; ctx.fillRect(-r*0.6, -r*0.6, r*1.2, r*1.2); 
+                ctx.fillStyle = "#113355"; ctx.fillRect(-r*2.5, -r*0.2, r*1.9, r*0.4); ctx.fillRect(r*0.6, -r*0.2, r*1.9, r*0.4);
+            }
+            else if(item.data.id === 'galileo') {
+                ctx.fillStyle = "#aaa"; ctx.beginPath(); ctx.arc(0, -r*0.5, r*1.2, 0, Math.PI*2); ctx.fill(); 
+                ctx.fillStyle = "#d4af37"; ctx.fillRect(-r*0.4, 0, r*0.8, r*1.8); 
+            }
+            else if(item.data.id === 'newhorizons') {
+                ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -r*0.6, r*1.2, 0, Math.PI*2); ctx.fill(); 
+                ctx.fillStyle = "#d4af37"; ctx.fillRect(-r*0.8, 0, r*1.6, r*1.2); 
+            }
+            else if(item.data.id === 'jwst') {
+                ctx.fillStyle = "rgba(200, 200, 255, 0.7)"; 
+                ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r*1.5, r*0.5); ctx.lineTo(-r*1.5, r*0.5); ctx.fill();
+                ctx.fillStyle = "#ffd700"; ctx.beginPath(); ctx.arc(0, -r*0.2, r*0.6, 0, Math.PI*2); ctx.fill();
+            }
+            else if(item.data.id === 'hubble') {
+                ctx.fillStyle = "#888"; ctx.fillRect(-r*0.5, -r*1.2, r*1.0, r*2.4); 
+                ctx.fillStyle = "#4477aa"; ctx.fillRect(-r*2, -r*0.2, r*1.5, r*0.4); ctx.fillRect(r*0.5, -r*0.2, r*1.5, r*0.4); 
+            }
+            else if(item.data.id === 'voyager1' || item.data.id === 'voyager2') {
+                ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -r*0.5, r*1.5, 0, Math.PI*2); ctx.fill(); 
+                ctx.fillStyle = "#aaa"; ctx.fillRect(-r*0.1, 0, r*0.2, r*3); 
+                ctx.fillStyle = "#ffd700"; ctx.beginPath(); ctx.arc(r*0.5, r*0.5, r*0.3, 0, Math.PI*2); ctx.fill(); 
+            }
+            else if(item.data.id === 'parker') {
+                ctx.fillStyle = "#fff"; ctx.fillRect(-r*1.5, -r*0.2, r*3, r*0.4); 
+                ctx.fillStyle = "#ff6600"; ctx.beginPath(); ctx.moveTo(-r, -r); ctx.lineTo(r, -r); ctx.lineTo(0, r); ctx.fill(); 
+            }
+            else if(item.data.id === 'juno') {
+                ctx.fillStyle = "#333"; ctx.beginPath(); ctx.arc(0,0, r*0.4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "#225588"; 
+                for(let i=0; i<3; i++) { ctx.rotate(Math.PI*2/3); ctx.fillRect(0, -r*0.2, r*2.5, r*0.4); }
+            }
+            else if(item.data.id === 'cassini') {
+                ctx.fillStyle = "#ddd"; ctx.beginPath(); ctx.arc(0, -r*0.5, r*1.2, 0, Math.PI*2); ctx.fill(); 
+                ctx.fillStyle = "#888"; ctx.fillRect(-r*0.4, 0, r*0.8, r*1.5); 
+            }
+            else {
+                ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0,0, r*0.5, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "#222"; ctx.fillRect(-r*1.5, -r*0.1, r*3, r*0.2);
+            }
+            ctx.restore();
+        }
+
+        function draw() {
+            ctx.fillStyle = '#010203';
+            ctx.fillRect(0, 0, width, height);
+
+            time += 0.01 * timeSpeed;
+            let renderQueue = [];
+            let lastHovered = hoveredItem;
+            hoveredItem = null;
+            let positions = {};
+
+            DATA.forEach(p => {
+                let params = getDrawParams(p);
+                let tilt = p.tilt || 0; 
+                if (!p.parent) {
+                    let angle = time * p.speed;
+                    p.x3d = params.dist * Math.cos(angle); 
+                    p.y3d = params.dist * Math.sin(angle) * Math.sin(tilt); 
+                    p.z3d = params.dist * Math.sin(angle) * Math.cos(tilt);
+                } else {
+                    let parent = positions[p.parent]; let angle = time * p.speed;
+                    p.x3d = parent.x3d + params.dist * Math.cos(angle);
+                    p.y3d = parent.y3d + params.dist * Math.sin(angle) * Math.sin(tilt);
+                    p.z3d = parent.z3d + params.dist * Math.sin(angle) * Math.cos(tilt);
+                }
+                positions[p.id] = p;
+            });
+
+            let targetData = positions[focusedId];
+            if (targetData) {
+                cam.targetX += (targetData.x3d - cam.targetX) * 0.1;
+                cam.targetY += (targetData.y3d - cam.targetY) * 0.1;
+                cam.targetZ += (targetData.z3d - cam.targetZ) * 0.1;
+            }
+
+            DATA.forEach(p => {
+                let params = getDrawParams(p);
+                let isHoveredSat = (lastHovered && lastHovered.data.id === p.id && p.type === 'artificial');
+                let isFocusedSat = (focusedId === p.id && p.type === 'artificial');
+                let tilt = p.tilt || 0;
+
+                if (p.distance > 0 && (p.type !== 'artificial' || isHoveredSat || isFocusedSat)) { 
+                    let color = (isHoveredSat || isFocusedSat) ? "rgba(0, 255, 200, 0.8)" : "rgba(255, 255, 255, 0.15)";
+                    if (!p.parent) drawOrbit(0, 0, 0, params.dist, color, tilt);
+                    else drawOrbit(positions[p.parent].x3d, positions[p.parent].y3d, positions[p.parent].z3d, params.dist, color, tilt);
+                }
+
+                let proj = project2D(p.x3d, p.y3d, p.z3d);
+                let screenRadius = Math.max(params.rad * cam.zoom, (p.type==='artificial'? 3 : 1.5)); 
+
+                renderQueue.push({ type: p.type, data: p, x2d: proj.x2d, y2d: proj.y2d, zDepth: proj.zDepth, drawRadius: screenRadius, color: p.color, hasRing: p.hasRing, x3d: p.x3d, y3d: p.y3d, z3d: p.z3d });
+
+                if (p.hasRing) {
+                    let base3DRadius = screenRadius / cam.zoom; 
+                    SATURN_RINGS.forEach(particle => {
+                        let baseR = base3DRadius * particle.rFactor;
+                        let lx = Math.cos(particle.angle) * baseR, lz = Math.sin(particle.angle) * baseR;
+                        let rTilt = 25 * Math.PI / 180;
+                        let partProj = project2D(p.x3d + lx, p.y3d - lz*Math.sin(rTilt), p.z3d + lz*Math.cos(rTilt));
+                        renderQueue.push({ type: 'ring_particle', x2d: partProj.x2d, y2d: partProj.y2d, zDepth: partProj.zDepth, drawRadius: Math.max((scaleMode === 'visual' ? 0.015 : 0.002) * cam.zoom, 0.8), color: particle.color });
+                    });
+                }
+            });
+
+            ASTEROIDS.forEach(ast => {
+                let params = getDrawParams(ast);
+                let angle = ast.angle + time * ast.speed;
+                let p = project2D(params.dist * Math.cos(angle), params.dist * Math.sin(angle) * Math.sin(ast.tilt), params.dist * Math.sin(angle) * Math.cos(ast.tilt));
+                renderQueue.push({ type: 'asteroid', x2d: p.x2d, y2d: p.y2d, zDepth: p.zDepth, drawRadius: Math.max(params.rad * cam.zoom, 0.5), color: ast.color });
+            });
+
+            renderQueue.sort((a, b) => a.zDepth - b.zDepth);
+
+            document.getElementById('planet-info').style.display = 'none';
+            for(let i = renderQueue.length - 1; i >= 0; i--) {
+                let item = renderQueue[i];
+                if(item.type === 'planet' || item.type === 'star' || item.type === 'moon' || item.type === 'artificial') {
+                    let hitRadius = Math.max(item.drawRadius, 15); 
+                    if(Math.hypot(mouseX - item.x2d, mouseY - item.y2d) <= hitRadius) {
+                        hoveredItem = item;
+                        document.getElementById('planet-info').style.display = 'block';
+                        document.getElementById('planet-name').innerText = item.data.name;
+                        document.getElementById('planet-name').style.color = item.data.color;
+                        
+                        let parentText = item.data.parent ? `<div class="parent-alert">Orbiting: ${DATA.find(x=>x.id===item.data.parent).name}</div>` : '';
+                        let distanceText = item.data.distance === 0 ? "System Center" : `${item.data.distance} AU`;
+                        
+                        document.getElementById('planet-details').innerHTML = `
+                            <div class="param-row"><span class="param-label">Distance:</span> <span class="param-value">${distanceText}</span></div>
+                            <div class="param-row"><span class="param-label">Mass:</span> <span class="param-value">${item.data.mass}</span></div>
+                            <div class="param-row"><span class="param-label">Temp:</span> <span class="param-value">${item.data.temp}</span></div>
+                            <div class="param-row"><span class="param-label">Composition:</span> <span class="param-value">${item.data.comp}</span></div>
+                            ${parentText}
+                        `;
+                        break;
+                    }
+                }
+            }
+
+            renderQueue.forEach(item => {
+                if(item.type === 'asteroid' || item.type === 'ring_particle') {
+                    ctx.fillStyle = item.color; ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.fill(); return;
+                }
+
+                if (item.type === 'artificial') {
+                    drawArtificialSatellite(ctx, item, item.drawRadius);
+                } else {
+                    ctx.fillStyle = item.color;
+                    ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.fill();
+
+                    drawSurfaceDetails(item, item.drawRadius);
+
+                    let grad = ctx.createRadialGradient(item.x2d - item.drawRadius*0.3, item.y2d - item.drawRadius*0.3, item.drawRadius*0.1, item.x2d, item.y2d, item.drawRadius);
+                    grad.addColorStop(0, "rgba(255, 255, 255, 0.25)");
+                    if (item.type === 'star') grad.addColorStop(1, "rgba(255, 100, 0, 0.1)");
+                    else { grad.addColorStop(0.6, "rgba(0, 0, 0, 0)"); grad.addColorStop(1, "rgba(0, 0, 0, 0.85)"); }
+                    ctx.fillStyle = grad;
+                    ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.fill();
+
+                    if(item.type === 'star') {
+                        ctx.shadowBlur = 60 * (cam.zoom/120); ctx.shadowColor = item.color;
+                        ctx.strokeStyle = "rgba(255, 200, 0, 0.4)"; ctx.lineWidth = item.drawRadius*0.15;
+                        ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius, 0, Math.PI*2); ctx.stroke();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+
+                if(hoveredItem === item) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(item.x2d, item.y2d, item.drawRadius+2, 0, Math.PI*2); ctx.stroke(); }
+
+                if (hoveredItem === item || focusedId === item.data?.id) {
+                    ctx.fillStyle = "rgba(0, 0, 0, 0.7)"; let textW = ctx.measureText(item.data.name).width + 20;
+                    ctx.fillRect(item.x2d + item.drawRadius + 10, item.y2d - 15, textW, 30);
+                    ctx.fillStyle = (focusedId === item.data.id) ? "#ffcc00" : "#00ffc8";
+                    ctx.font = "bold 14px 'Nunito Sans'"; ctx.fillText(item.data.name, item.x2d + item.drawRadius + 20, item.y2d + 5);
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
